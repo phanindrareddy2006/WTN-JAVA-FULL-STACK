@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Highway Toll Plaza Fare Computation System — Automate toll fare calculation based on vehicle class, journey type, and exemptions.">
+    <title>Highway Toll Fare Computation | Toll Plaza Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛣️</text></svg>">
+</head>
+<body>
+
+    <!-- ═══ Loading Overlay ═══ -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+        <span class="loading-text">Computing Toll Fare…</span>
+    </div>
+
+    <!-- ═══ Header / Banner ═══ -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-badge">
+                🛣️ PS-08 • Logistics &amp; Supply Chain
+            </div>
+            <h1>Highway Toll <span>Fare Computation</span></h1>
+            <p>
+                Automate toll plaza fare calculations with deterministic business logic. 
+                Select your vehicle class, journey type, and let the system compute your fare instantly.
+            </p>
+        </div>
+    </header>
+
+    <!-- ═══ Animated Highway Bar ═══ -->
+    <div class="highway-bar" aria-hidden="true">
+        <div class="highway-road"></div>
+    </div>
+
+    <!-- ═══ Main Content ═══ -->
+    <main class="main-container">
+
+        <!-- Fare Information Grid -->
+        <section class="section-title">
+            <h2>Vehicle Fare Chart</h2>
+            <p>Base toll fares for each vehicle class at the plaza</p>
+        </section>
+
+        <div class="fare-info-grid">
+            <div class="fare-info-card">
+                <span class="fare-info-icon">🚗</span>
+                <h4>Car</h4>
+                <div class="fare-amount">₹100</div>
+            </div>
+            <div class="fare-info-card">
+                <span class="fare-info-icon">🚐</span>
+                <h4>LCV</h4>
+                <div class="fare-amount">₹150</div>
+            </div>
+            <div class="fare-info-card">
+                <span class="fare-info-icon">🚌</span>
+                <h4>Bus / Truck</h4>
+                <div class="fare-amount">₹250</div>
+            </div>
+            <div class="fare-info-card">
+                <span class="fare-info-icon">🚛</span>
+                <h4>Multi-Axle</h4>
+                <div class="fare-amount">₹400</div>
+            </div>
+        </div>
+
+        <!-- ═══ Fare Calculation Form ═══ -->
+        <div class="form-card">
+            <h3 class="form-card-title">
+                🧾 Toll Fare Calculator
+            </h3>
+            <p class="form-card-subtitle">
+                Fill in the details below to compute the toll fare for your vehicle.
+            </p>
+
+            <form id="tollForm" action="calculateFare" method="POST" novalidate>
+
+                <div class="form-grid">
+
+                    <!-- Vehicle Class -->
+                    <div class="form-group">
+                        <label class="form-label" for="vehicleClass">
+                            Vehicle Class <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="vehicleClass" name="vehicleClass" required>
+                            <option value="" disabled selected>— Select Vehicle —</option>
+                            <option value="Car">🚗  Car</option>
+                            <option value="LCV">🚐  LCV (Light Commercial)</option>
+                            <option value="Bus/Truck">🚌  Bus / Truck</option>
+                            <option value="Multi-Axle">🚛  Multi-Axle</option>
+                        </select>
+                        <div class="validation-error" id="vehicleError">
+                            ⚠️ Please select a vehicle class.
+                        </div>
+                    </div>
+
+                    <!-- Journey Type -->
+                    <div class="form-group">
+                        <label class="form-label" for="journeyType">
+                            Journey Type <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="journeyType" name="journeyType" required>
+                            <option value="" disabled selected>— Select Journey —</option>
+                            <option value="One Way">➡️  One Way</option>
+                            <option value="Return Trip">🔄  Return Trip (10% off)</option>
+                            <option value="Monthly Pass">📅  Monthly Pass (20×)</option>
+                        </select>
+                        <div class="validation-error" id="journeyError">
+                            ⚠️ Please select a journey type.
+                        </div>
+                    </div>
+
+                    <!-- Exemptions -->
+                    <div class="form-group full-width">
+                        <label class="form-label">
+                            Vehicle Exemptions
+                        </label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-wrapper" for="emergency">
+                                <input type="checkbox" id="emergency" name="emergency">
+                                <span class="checkbox-icon">🚑</span>
+                                <div>
+                                    <span class="checkbox-text">Emergency Vehicle</span>
+                                    <span class="checkbox-desc">Ambulance, Fire Brigade, etc.</span>
+                                </div>
+                            </label>
+                            <label class="checkbox-wrapper" for="government">
+                                <input type="checkbox" id="government" name="government">
+                                <span class="checkbox-icon">🏛️</span>
+                                <div>
+                                    <span class="checkbox-text">Official Government Vehicle</span>
+                                    <span class="checkbox-desc">Registered government vehicles</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Cash Payment -->
+                        <div class="validation-error" id="cashError">
+                            ⚠️ Please enter a valid cash amount.
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Submit -->
+                <div class="submit-section">
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <span class="btn-icon">🧮</span>
+                        Calculate Fare
+                        <span class="btn-icon">→</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+    </main>
+
+    <!-- ═══ Footer ═══ -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">🛣️ Highway <span>TollCompute</span></div>
+            <p>PS-08 — Highway Toll Fare Computation by Vehicle Class</p>
+            <p>Logistics &amp; Supply Chain • Transport &amp; Infrastructure</p>
+            <div class="footer-tech">
+                <span>Jakarta Servlet</span>
+                <span>JSP</span>
+                <span>Apache Tomcat</span>
+                <span>HTML5</span>
+                <span>CSS3</span>
+                <span>JavaScript</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ═══ Client-Side Validation ═══ -->
+    <script>
+        (function () {
+            'use strict';
+
+            const form       = document.getElementById('tollForm');
+            const overlay    = document.getElementById('loadingOverlay');
+            const vehicleSel = document.getElementById('vehicleClass');
+            const journeySel = document.getElementById('journeyType');
+            const cashInput  = document.getElementById('cashPaid');
+            const vehicleErr = document.getElementById('vehicleError');
+            const journeyErr = document.getElementById('journeyError');
+            const cashErr    = document.getElementById('cashError');
+
+            /** Show or hide a validation error element */
+            function showError(el, msg) {
+                if (msg) el.textContent = '⚠️ ' + msg;
+                el.classList.add('visible');
+            }
+            function hideError(el) {
+                el.classList.remove('visible');
+            }
+
+            /** Clear errors on interaction */
+            vehicleSel.addEventListener('change', function () { hideError(vehicleErr); });
+            journeySel.addEventListener('change', function () { hideError(journeyErr); });
+            cashInput.addEventListener('input',   function () { hideError(cashErr); });
+
+            /** Form submit handler */
+            form.addEventListener('submit', function (e) {
+                let valid = true;
+
+                // 1. Vehicle class required
+                if (!vehicleSel.value) {
+                    showError(vehicleErr, 'Please select a vehicle class.');
+                    valid = false;
+                } else {
+                    hideError(vehicleErr);
+                }
+
+                // 2. Journey type required
+                if (!journeySel.value) {
+                    showError(journeyErr, 'Please select a journey type.');
+                    valid = false;
+                } else {
+                    hideError(journeyErr);
+                }
+
+                // 3. Cash validation
+                var cashVal = cashInput.value.trim();
+                if (cashVal === '') {
+                    showError(cashErr, 'Cash amount cannot be empty.');
+                    valid = false;
+                } else if (isNaN(cashVal) || parseFloat(cashVal) < 0) {
+                    showError(cashErr, 'Cash amount cannot be negative.');
+                    valid = false;
+                } else {
+                    hideError(cashErr);
+                }
+
+                if (!valid) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Show loading animation
+                overlay.classList.add('active');
+            });
+        })();
+    </script>
+
+</body>
+</html>
